@@ -57,9 +57,11 @@ wrong in a real build.
 SMS, push, maps or printing.** Short version:
 
 - **We are showing this to the client. Approval unlocks real credentials.**
-- **No invoice/receipt UI in scope** — the restaurant issues its own ZATCA
-  invoice separately. We only show the order confirmation, payment status
-  and totals. Do not build an "invoice / receipt" screen.
+- **The tax invoice is a link, never a screen drawn here.** The order screen shows
+  "View tax invoice" only when the backend returns an https link to one, and a
+  credit note for each refund (`features/invoice/InvoiceLinks.tsx`). Invoicing is
+  off, so nothing shows today. Checkout is still "not a tax invoice": it is a
+  summary, before anyone has paid.
 - **OTP login uses a fake demo OTP** — the backend mock returns / expects
   `123456` for every OTP. The customer app's OTP screen should render
   normally; the value it types is real, the backend just accepts one code.

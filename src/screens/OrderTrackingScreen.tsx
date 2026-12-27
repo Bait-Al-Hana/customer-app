@@ -5,13 +5,14 @@ import { ScrollView, View } from 'react-native';
 import { useAuth } from '../auth/AuthProvider';
 import { AppText, Button, Card, Divider, PriceRow, Screen } from '../components';
 import { OrderStatusTracker } from '../features/order/OrderStatusTracker';
+import { InvoiceLinks } from '../features/invoice/InvoiceLinks';
 import { RefundRequestPanel } from '../features/refund/RefundRequestPanel';
 import { useAsync } from '../hooks/useAsync';
 import { AppMap, DEFAULT_REGION, MapMarker } from '../maps/AppMap';
 import { ErrorState, FadeIn, MotiCard, PulsingDot, Shimmer, StatusBadge } from '../motion';
 import { ORDER_STATUS, ORDER_TYPE, OrderStatus } from '../types/backend';
 import { statusMeta as metaFor } from '../features/order/order-status.model';
-import type { DeliveryTracking, RefundEligibility, RefundRequest } from '../api/types';
+import type { DeliveryTracking, OrderInvoice, RefundEligibility, RefundRequest } from '../api/types';
 import { RootStackParamList } from '../navigation/types';
 import { useDriverLocation, useOrderUpdates } from '../realtime/RealtimeProvider';
 import { formatSar } from '../util/money';
@@ -83,6 +84,11 @@ export function OrderTrackingScreen({ route, navigation }: NativeStackScreenProp
    */
   const eligibility = useAsync<RefundEligibility | null>(
     () => api.refundEligibility(orderId).catch(() => null),
+    [orderId, tick],
+  );
+  // No invoice yet, or none for this order: show nothing rather than an error.
+  const invoice = useAsync<OrderInvoice | null>(
+    () => api.orderInvoice(orderId).catch(() => null),
     [orderId, tick],
   );
   const refundRequests = useAsync<RefundRequest[]>(
@@ -211,6 +217,8 @@ export function OrderTrackingScreen({ route, navigation }: NativeStackScreenProp
               <PriceRow label="Total" value={formatSar(order.totalMinor)} emphasis />
             </Card>
           </FadeIn>
+
+          <InvoiceLinks invoice={invoice.data ?? null} />
 
           {/* Cancelling, or saying something went wrong. Sits after the order
               details because it is what you reach for having read them, and

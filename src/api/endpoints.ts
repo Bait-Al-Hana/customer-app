@@ -14,6 +14,7 @@ import {
   OrderQuote,
   Payment,
   PriceQuote,
+  OrderInvoice,
   RefundEligibility,
   RefundRequest,
 } from './types';
@@ -184,6 +185,11 @@ export class Api {
    */
   refundEligibility(orderId: string): Promise<RefundEligibility> {
     return this.http.request(`/customer/orders/${orderId}/refund-eligibility`);
+  }
+
+  /** This order's tax invoice and any credit notes. */
+  orderInvoice(orderId: string): Promise<OrderInvoice> {
+    return this.http.request(`/customer/orders/${orderId}/invoice`);
   }
 
   requestRefund(orderId: string, reason: string): Promise<RefundRequest> {
