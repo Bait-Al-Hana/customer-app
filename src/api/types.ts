@@ -440,6 +440,23 @@ export interface DeliveryTracking {
   } | null;
 }
 
+// --- Tax invoice -----------------------------------------------------------
+
+export interface TaxDocument {
+  kind: 'INVOICE' | 'CREDIT_NOTE';
+  serialNumber: string;
+  /** The page that shows it. Null when there is nothing to open. */
+  invoiceUrl: string | null;
+  totalInclusiveMinor: number;
+  issuedAt: string | null;
+}
+
+/** `GET /customer/orders/:id/invoice`. A 404 until the order has one. */
+export interface OrderInvoice extends TaxDocument {
+  /** One for each refund. */
+  creditNotes: TaxDocument[];
+}
+
 // --- Refund and cancellation requests ---------------------------------------
 
 /** `GET /customer/orders/:id/refund-eligibility`. */

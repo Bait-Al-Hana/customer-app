@@ -1,4 +1,5 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -49,6 +50,7 @@ const mockApi = {
   order: jest.fn(),
   cancelOrder: jest.fn(),
   refundEligibility: jest.fn(),
+  orderInvoice: jest.fn(),
   requestRefund: jest.fn(),
   refundRequestsFor: jest.fn(),
   withdrawRefundRequest: jest.fn(),
@@ -299,6 +301,7 @@ beforeEach(() => {
     windowClosesAt: null,
   });
   mockApi.refundRequestsFor.mockResolvedValue({ data: [] });
+  mockApi.orderInvoice.mockRejectedValue(new Error('404'));
   mockApi.paymentFor.mockResolvedValue(null);
   mockApi.initiatePayment.mockResolvedValue({ payment: { id: 'pay1', status: 'PENDING' } });
   mockApi.loyalty.mockResolvedValue({ balance: 0, data: [] });
@@ -581,6 +584,33 @@ describe('screens survive what the backend actually returns', () => {
    * specific to this feature: what it says about an approved refund is a promise
    * made on the branch's behalf, and there is no way to check that by eye.
    */
+  it('opens the tax invoice and each credit note, and shows neither without a link', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    const screen = () =>
+      wrap(<OrderTrackingScreen navigation={navigation} route={route('OrderTracking', { orderId: 'o1' })} />);
+    const document = (kind: string, invoiceUrl: string | null) => ({
+      kind,
+      serialNumber: `${kind}-1`,
+      invoiceUrl,
+      totalInclusiveMinor: 1000,
+      issuedAt: null,
+    });
+
+    const none = screen();
+    await waitFor(() => expect(mockApi.orderInvoice).toHaveBeenCalledWith('o1'));
+    expect(none.queryByText('View tax invoice')).toBeNull();
+    none.unmount();
+
+    mockApi.orderInvoice.mockResolvedValue({
+      ...document('INVOICE', 'https://invoices.example.com/i/1'),
+      creditNotes: [document('CREDIT_NOTE', null)],
+    });
+    const some = screen();
+    fireEvent.press(await some.findByText('View tax invoice'));
+    expect(openURL).toHaveBeenCalledWith('https://invoices.example.com/i/1');
+    expect(some.queryByText('View refund credit note')).toBeNull();
+  });
+
   it('offers an outright cancel while the order is still early enough', async () => {
     mockApi.refundEligibility.mockResolvedValue({
       canRequest: false,

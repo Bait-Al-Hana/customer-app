@@ -50,6 +50,11 @@ export const STRINGS = {
   'tab.offers': { en: 'Offers', ar: 'العروض' },
   'tab.account': { en: 'Account', ar: 'الحساب' },
 
+  // Tax invoice
+  'invoice.view': { en: 'View tax invoice', ar: 'عرض الفاتورة الضريبية' },
+  'invoice.viewCreditNote': { en: 'View refund credit note', ar: 'عرض الإشعار الدائن للمبلغ المسترد' },
+  'invoice.openFailed': { en: 'The invoice could not be opened. Please try again.', ar: 'تعذّر فتح الفاتورة. حاول مرة أخرى.' },
+
   // Common actions
   'common.add': { en: 'Add', ar: 'إضافة' },
   'common.viewCart': { en: 'View cart', ar: 'عرض السلة' },
